@@ -53,6 +53,12 @@ godot --headless --export-release Windows
 
 You get one file, `build/windows/Mesopotamania.exe`, about 105 MB. It isn't signed, so Windows may warn people the first time they open it.
 
+## The GitHub Pages copy
+
+Every push to `main` rebuilds the web version and publishes it at https://saedarm.github.io/Mesopotamania/. The steps are in `.github/workflows/pages.yml`, and progress shows in the repo's Actions tab.
+
+In a fork, first go to Settings > Pages and set Source to "GitHub Actions". When you move to a newer Godot, change both version lines at the top of that file.
+
 ## Put it on itch.io
 
 1. Make the web build.

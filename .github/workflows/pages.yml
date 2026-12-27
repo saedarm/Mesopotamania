@@ -1,0 +1,67 @@
+name: Build and publish the web game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.8-stable
+  TEMPLATES: 4.8.stable
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The template download is about 1 GB, so keep only the web part of it
+      - uses: actions/cache@v6
+        id: godot
+        with:
+          path: ~/godot
+          key: godot-web-${{ env.GODOT }}
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/$GODOT
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip $base/Godot_v${GODOT}_linux.x86_64.zip
+          curl -fsSL -o /tmp/templates.tpz $base/Godot_v${GODOT}_export_templates.tpz
+          unzip -qj /tmp/godot.zip -d ~/godot
+          unzip -qj /tmp/templates.tpz templates/web_nothreads_release.zip templates/version.txt -d ~/godot
+          mv ~/godot/Godot_v${GODOT}_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Export the game
+        run: |
+          dir=~/.local/share/godot/export_templates/$TEMPLATES
+          mkdir -p $dir build/web
+          cp ~/godot/web_nothreads_release.zip ~/godot/version.txt $dir/
+          ~/godot/godot --headless --import
+          ~/godot/godot --headless --export-release Web
+          test -s build/web/index.pck && test -s build/web/index.wasm
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy

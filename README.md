@@ -4,6 +4,8 @@ You're an Army supply clerk in Baghdad, April 2003. Somebody stole a museum, and
 
 Mesopotamania is a side-scrolling adventure game with item puzzles, disguises and short shootouts, inspired by Poptropica. It runs in a desktop browser or on Windows and is made in Godot 4.8. This is chapter one, *Mission Accomplished*.
 
+**[Play it in your browser](https://saedarm.github.io/Mesopotamania/)** (needs a computer with a keyboard, not a phone)
+
 ![Title screen](docs/title.png)
 
 | | |
